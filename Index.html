@@ -1,0 +1,74 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CYBER-CLICKER</title><style>
+body{font-family:sans-serif;background:radial-gradient(circle,#0a0b12,#030305);color:#fff;display:flex;flex-direction:column;align-items:center;min-height:100vh;margin:0;padding:20px;box-sizing:border-box;user-select:none;overflow:hidden}
+h1{font-size:24px;text-transform:uppercase;color:#00f2fe;text-shadow:0 0 10px #00f2fe;margin:10px 0;text-align:center}
+.stats{display:flex;gap:10px;margin-bottom:20px;width:100%;max-width:400px}
+.box{background:rgba(255,255,255,.02);border:1px solid rgba(0,242,254,.2);padding:10px;border-radius:12px;text-align:center;flex:1}
+.num{font-size:18px;font-weight:bold;transition:transform .05s}
+#balance{color:#39ff14;text-shadow:0 0 10px rgba(57,255,20,.4)}
+.bump{transform:scale(1.2)}
+.mega-btn{width:160px;height:160px;border-radius:50%;border:none;cursor:pointer;font-weight:900;font-size:20px;text-transform:uppercase;color:#fff;transition:all .1s;margin-bottom:20px;box-shadow:0 0 25px var(--g),inset 0 0 15px rgba(255,255,255,.3);z-index:10}
+.lvl-1{--g:#00f2fe;background:linear-gradient(135deg,#00f2fe,#4facfe)}
+.lvl-2{--g:#ff007f;background:linear-gradient(135deg,#ff007f,#7928ca)}
+.lvl-3{--g:#ffd700;background:linear-gradient(135deg,#ffd700,#ff8c00)}
+.mega-btn:active{transform:scale(.9)}
+.shop{width:100%;max-width:400px;background:rgba(255,255,255,.01);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:15px;box-sizing:border-box;z-index:10}
+.item{display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.02);margin-bottom:8px;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.04)}
+.info{display:flex;flex-direction:column;flex-grow:1}
+.name{font-size:14px;font-weight:bold}
+.desc{font-size:11px;color:#888}
+.buy-btn{background:#181922;color:#555;border:1px solid #333;padding:8px 12px;border-radius:8px;font-weight:bold;cursor:pointer;min-width:75px;text-align:center}
+.ok{background:rgba(57,255,20,.08);color:#39ff14;border-color:#39ff14}
+.ok:hover{background:#39ff14;color:#000}
+.cat{position:absolute;font-size:28px;pointer-events:none;transition:all 0.1s linear;z-index:1}
+</style></head><body>
+<h1>⚡ CYBER-CLICKER 3000</h1>
+<div class="stats"><div class="box"><div>БАНК</div><div id="balance" class="num">0 $</div></div><div class="box"><div>ТАП</div><div id="dpc" class="num">+1 $</div></div><div class="box"><div>АВТО</div><div id="dps" class="num">0 $/с</div></div></div>
+<button id="btn" class="mega-btn lvl-1" onclick="tap()">КЛИК!</button>
+<div class="shop">
+<div class="item"><div class="info"><span class="name">💪 Мощный тап</span><span class="desc">+1 $ за клик</span></div><button id="u1" class="buy-btn" onclick="buy('c')">15 $</button></div>
+<div class="item"><div class="info"><span class="name">🤖 Авто-Дрон</span><span class="desc">+1 $ каждую сек.</span></div><button id="u2" class="buy-btn" onclick="buy('a')">50 $</button></div>
+<div class="item"><div class="info"><span class="name">📻 Эмбиент Музыка</span><span class="desc">Расслабляющий космо-фон</span></div><button id="u4" class="buy-btn" onclick="buy('m')">10 $</button></div>
+<div class="item"><div class="info"><span class="name">🐈 Котик на экран</span><span class="desc">Выпустить кота гулять</span></div><button id="u5" class="buy-btn" onclick="buy('cat')">30 $</button></div>
+<div class="item"><div class="info"><span class="name">🎨 Новый Дизайн</span><span id="d-dsc" class="desc">Стиль Киберпанк (Ур. 2)</span></div><button id="u3" class="buy-btn" onclick="buy('d')">200 $</button></div>
+</div><script>
+let score=0,dpc=1,dps=0,lvl=1,c1=15,c2=50,c3=200,c4=10,c5=30,hasMusic=false,musicOn=false,cats=[];
+let ctx=null,mNode=null;
+function initAudio(){if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)()}
+function beep(f,d){
+try{initAudio();let o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime(f,ctx.currentTime);
+o.frequency.exponentialRampToValueAtTime(f/2,ctx.currentTime+d);g.gain.setValueAtTime(.1,ctx.currentTime);
+g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+d);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+d)}catch(e){}}
+function startMusic(){
+try{initAudio();mNode=ctx.createGain();mNode.gain.setValueAtTime(0.02,ctx.currentTime);mNode.connect(ctx.destination);
+let chords=[[196,246,293],[220,261,329],[164,196,246],[174,220,261]],step=0;
+setInterval(()=>{if(!musicOn)return;chords[step%chords.length].forEach(f=>{
+let o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.setValueAtTime(f,ctx.currentTime);
+g.gain.setValueAtTime(0.5,ctx.currentTime);g.gain.linearRampToValueAtTime(0.1,ctx.currentTime+1.8);g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+2.2);
+o.connect(g);g.connect(mNode);o.start();o.stop(ctx.currentTime+2.2)});step++},2500);
+}catch(e){}
+}
+function tap(){score+=dpc;beep(250+dpc*2,.08);let e=document.getElementById('balance');e.classList.add('bump');setTimeout(()=>e.classList.remove('bump'),50);ui()}
+function createCat(){
+let el=document.createElement('div');el.className='cat';el.innerText='🐈';document.body.appendChild(el);
+let c={e:el,x:Math.random()*window.innerWidth,y:Math.random()*window.innerHeight,dx:(Math.random()-0.5)*3,dy:(Math.random()-0.5)*3};cats.push(c);
+}
+function moveCats(){cats.forEach(c=>{c.x+=c.dx;c.y+=c.dy;if(c.x<0||c.x>window.innerWidth-30)c.dx*=-1;if(c.y<0||c.y>window.innerHeight-30)c.dy*=-1;c.e.style.left=c.x+'px';c.e.style.top=c.y+'px'})}
+setInterval(moveCats,30);
+function buy(t){
+initAudio();
+if(t==='c'&&score>=c1){score-=c1;dpc+=1;c1=Math.round(c1*1.5);beep(400,.15)}
+else if(t==='a'&&score>=c2){score-=c2;dps+=1;c2=Math.round(c2*1.6);beep(450,.15)}
+else if(t==='m'){if(!hasMusic&&score>=c4){score-=c4;hasMusic=true;musicOn=true;startMusic();beep(500,.2)}else if(hasMusic){musicOn=!musicOn}}
+else if(t==='cat'&&score>=c5){score-=c5;c5=Math.round(c5*1.4);createCat();beep(480,.15)}
+else if(t==='d'&&score>=c3){score-=c3;lvl+=1;beep(600,.3);let b=document.getElementById('btn');if(lvl==2){b.className="mega-btn lvl-2";b.innerText="МЕГА ТАП";document.getElementById('d-dsc').innerText="Золотой стиль (Ур. 3)";c3=1000}else if(lvl==3){b.className="mega-btn lvl-3";b.innerText="БОСС";document.getElementById('d-dsc').innerText="Стиль макс!";c3=Infinity}}ui()}
+function ui(){
+document.getElementById('balance').innerText=score+" $";document.getElementById('dpc').innerText="+"+dpc+" $";document.getElementById('dps').innerText=dps+" $/с";
+let b1=document.getElementById('u1'),b2=document.getElementById('u2'),b3=document.getElementById('u3'),b4=document.getElementById('u4'),b5=document.getElementById('u5');
+b1.innerText=c1+" $";b1.className=score>=c1?"buy-btn ok":"buy-btn";
+b2.innerText=c2+" $";b2.className=score>=c2?"buy-btn ok":"buy-btn";
+b5.innerText=c5+" $";b5.className=score>=c5?"buy-btn ok":"buy-btn";
+if(!hasMusic){b4.innerText=c4+" $";b4.className=score>=c4?"buy-btn ok":"buy-btn"}else{b4.innerText=musicOn?"ВЫКЛ":"ВКЛ";b4.className="buy-btn ok"}
+if(c3===Infinity){b3.innerText="MAX";b3.disabled=true;b3.className="buy-btn"}else{b3.innerText=c3+" $";b3.className=score>=c3?"buy-btn ok":"buy-btn"}
+}
+setInterval(()=>{if(dps>0){score+=dps;ui()}},1000);ui();
+</script></body></html>
